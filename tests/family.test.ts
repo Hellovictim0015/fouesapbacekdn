@@ -339,7 +339,8 @@ describe("parent: seeing how a child is doing", () => {
     ] }, now);
     expect(s.todayMin).toBe(20);
     expect(s.weekMin).toBe(30);
-    expect(summarizeChild(null, now)).toEqual({ todayMin: 0, weekMin: 0, sessions7d: 0, lastSessionAt: null });
+    expect(s.sessionsToday).toBe(1);
+    expect(summarizeChild(null, now)).toEqual({ todayMin: 0, weekMin: 0, sessions7d: 0, sessionsToday: 0, lastSessionAt: null });
   });
 });
 

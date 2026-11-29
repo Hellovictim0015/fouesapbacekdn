@@ -1,14 +1,14 @@
-import { getServices } from "@/server/container";
+import { publicPrices } from "../site/prices";
 import { Contact, LegalPage, legalMetadata } from "../legal/Legal";
 
 export const dynamic = "force-dynamic";
-export const metadata = legalMetadata("Terms of use", "The rules for using FocusX and its monthly plan.");
+export const metadata = legalMetadata("Terms & conditions", "The rules for using FocusX and its monthly plan.", "/terms");
 
 export default async function Terms() {
-  const price = await getServices().repos.planPrices.get();
+  const price = await publicPrices();
   return (
-    <LegalPage title="Terms of use">
-      <p>By using FocusX you agree to these terms. They are written to be read.</p>
+    <LegalPage title="Terms & conditions">
+      <p>By using FocusX you agree to these terms. They are written to be read. FocusX is operated by TechByteX and managed by Chandan Bhardwaj.</p>
 
       <h2>The app</h2>
       <p>
@@ -27,7 +27,8 @@ export default async function Terms() {
           The subscription renews every month until you cancel. Cancel any time in the app (Profile › Manage plan); you keep access until the end of the
           period you paid for. If you cancel during the trial you are not charged.
         </li>
-        <li>Payments are processed by Razorpay. If you were charged by mistake or something went wrong, write to us at the contact address below and we will look into it and refund where it is due.</li>
+        <li>Payments are processed by Razorpay. For cancelling, refunds and charges made by mistake, see our <a href="/refund-policy">cancellation and refund policy</a>.</li>
+        <li>FocusX is a digital service: nothing is shipped (see the <a href="/shipping-policy">shipping and delivery policy</a>).</li>
         <li>Timer sessions, blocking and Buddy need an active trial or subscription (a child uses the parent’s plan; if it ends or the parent pauses the child, access stops). Setting up the app is free.</li>
       </ul>
 
@@ -60,7 +61,7 @@ export default async function Terms() {
       <p>We may update these terms and will tell you in the app when it matters. These terms are governed by the laws of India.</p>
 
       <h2>Contact</h2>
-      <p><Contact /></p>
+      <p>FocusX is managed by Chandan Bhardwaj (TechByteX). Write to <Contact /> or see <a href="/contact">Contact us</a>.</p>
     </LegalPage>
   );
 }

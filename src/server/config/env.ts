@@ -44,6 +44,10 @@ const EnvSchema = z
 
     /** Signs the admin-panel session cookie. At least 32 random characters. */
     ADMIN_SESSION_SECRET: z.string().min(32).optional(),
+
+    /** Optional admin login kept in the environment: sign in at /admin/login with these, no `npm run admin:create` needed. */
+    ADMIN_EMAIL: z.string().email().optional(),
+    ADMIN_PASSWORD: z.string().min(10).max(200).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === "production") {

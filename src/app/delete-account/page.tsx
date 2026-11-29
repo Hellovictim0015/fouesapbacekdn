@@ -1,7 +1,7 @@
 import { Contact, LegalPage, legalMetadata } from "../legal/Legal";
 
 export const dynamic = "force-dynamic";
-export const metadata = legalMetadata("Delete your account", "How to delete your FocusX account and data.");
+export const metadata = legalMetadata("Delete your account", "How to delete your FocusX account and data.", "/delete-account");
 
 export default function DeleteAccount() {
   return (
@@ -29,7 +29,7 @@ export default function DeleteAccount() {
 
       <h2>What we keep</h2>
       <p>
-        Nothing about your study data. Google keeps its own payment records, and our server logs may briefly contain technical request data (such as IP addresses)
+        Nothing about your study data. Razorpay keeps its own payment records, and our server logs may briefly contain technical request data (such as IP addresses)
         that is removed automatically.
       </p>
     </LegalPage>

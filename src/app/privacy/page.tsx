@@ -1,7 +1,7 @@
 import { Contact, LegalPage, legalMetadata } from "../legal/Legal";
 
 export const dynamic = "force-dynamic"; // reads CONTACT_EMAIL at request time
-export const metadata = legalMetadata("Privacy policy", "What FocusX collects, why, and how to delete it.");
+export const metadata = legalMetadata("Privacy policy", "What FocusX collects, why, and how to delete it.", "/privacy");
 
 export default function Privacy() {
   return (

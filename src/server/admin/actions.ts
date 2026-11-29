@@ -1,9 +1,11 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getServices } from "../container";
+import { getEnv } from "../config/env";
 import { requireAdmin } from "./auth";
 import { generateKeywords, parseKeywordInput } from "../apps/keywords";
 import { validateAppUrl, validateLogo, type ValidLogo } from "../apps/logo";
@@ -21,6 +23,11 @@ export interface LoginState {
 let dummyHash: string | undefined;
 const getDummyHash = () => (dummyHash ??= bcrypt.hashSync("not-a-real-password", 12));
 
+/** Constant-time comparison of two secrets of any length. */
+function sameSecret(a: string, b: string): boolean {
+  return timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
+}
+
 export async function loginAction(_prev: LoginState, form: FormData): Promise<LoginState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
@@ -35,11 +42,18 @@ export async function loginAction(_prev: LoginState, form: FormData): Promise<Lo
   ]);
   if (!byEmail.allowed || !byIp.allowed) return { error: "Too many attempts. Wait a few minutes and try again." };
 
-  const admin = await findAdminByEmail(adminPool(), email);
-  const ok = await bcrypt.compare(password, admin?.passwordHash ?? getDummyHash());
-  if (!admin || !ok) return { error: "Wrong email or password." };
+  // The login kept in .env (ADMIN_EMAIL / ADMIN_PASSWORD), if any; otherwise the admins table.
+  const env = getEnv();
+  const envOk = !!env.ADMIN_EMAIL && !!env.ADMIN_PASSWORD && email === env.ADMIN_EMAIL.trim().toLowerCase() && sameSecret(password, env.ADMIN_PASSWORD);
+  let who: { id: string; email: string } | null = envOk ? { id: "env-admin", email } : null;
+  if (!who) {
+    const admin = await findAdminByEmail(adminPool(), email);
+    const ok = await bcrypt.compare(password, admin?.passwordHash ?? getDummyHash());
+    if (!admin || !ok) return { error: "Wrong email or password." };
+    who = { id: admin.id, email: admin.email };
+  }
 
-  const token = await signAdminSession({ adminId: admin.id, email: admin.email });
+  const token = await signAdminSession({ adminId: who.id, email: who.email });
   const jar = await cookies();
   jar.set(ADMIN_COOKIE, token, {
     httpOnly: true,

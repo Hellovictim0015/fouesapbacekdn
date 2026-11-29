@@ -18,6 +18,7 @@ export default async function Dashboard() {
   return (
     <>
       <h1>Dashboard</h1>
+      <p className="page-sub">How FocusX is doing right now.</p>
       <div className="tiles">
         {tiles.map(([label, value, hint]) => (
           <div className="card tile" key={label}>

@@ -1,16 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getServices } from "@/server/container";
-import { contactEmail } from "./legal/Legal";
+import { publicPrices } from "./site/prices";
+import { SiteFooter } from "./site/SiteFooter";
+import { SiteHeader } from "./site/SiteHeader";
+import { Bolt, JsonLd, PlayArrow } from "./site/parts";
+import { OWNER, COMPANY, PLAY_URL, SITE_NAME, SITE_URL, TECHBYTEX_URL } from "./site/config";
 import "./landing/landing.css";
 
 export const dynamic = "force-dynamic"; // prices are edited in the admin panel
 
-const PLAY_URL = process.env.PLAY_STORE_URL ?? "https://play.google.com/store/apps/details?id=com.techbytex.foues";
 
 export const metadata: Metadata = {
-  title: "FocusX: the study focus app that blocks Shorts & Reels",
-  description: "Block distracting apps, run focus timers, plan your day and ask an AI study buddy. 3 days free on Android.",
+  title: { absolute: "FocusX: Study Focus App & Reels Blocker for JEE, NEET Students" },
+  description:
+    "FocusX is the study focus app for Indian students. Block Instagram Reels, YouTube Shorts and distracting apps, run a focus timer, plan your day and chat with an AI study buddy. 3 days free on Android.",
+  keywords: [
+    "study focus app", "app blocker for students", "block Instagram Reels", "block YouTube Shorts", "study timer app", "pomodoro timer for students",
+    "JEE preparation app", "NEET preparation app", "UPSC study app", "parental control app for studying", "screen time app for students", "AI study buddy", "FocusX",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "FocusX: Study Focus App & Reels Blocker for Students",
+    description: "Block Reels, Shorts and distracting apps while you study. Focus timer, planner and AI study buddy. 3 days free.",
+    url: "/", type: "website", siteName: SITE_NAME, locale: "en_IN",
+  },
   robots: { index: true, follow: true },
 };
 
@@ -30,19 +43,6 @@ const Tick = () => (
   </span>
 );
 
-/** FocusX logo (phone with an X). Used on the lime tiles too, so the colours are fixed to the logo sheet. */
-const Bolt = ({ size = 22 }: { color?: string; size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true">
-    <rect x="37" y="18" width="46" height="84" rx="13" fill="#0a1a12" stroke="#effff4" strokeWidth="6" />
-    <path d="M49 47l22 22M71 47L49 69" stroke="#c8f560" strokeWidth="9" strokeLinecap="round" />
-    <circle cx="60" cy="90" r="3.5" fill="#effff4" />
-  </svg>
-);
-
-const PlayArrow = ({ color = "#0a1a12", size = 26 }: { color?: string; size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill={color}><path d="M6 3.5v17l14-8.5z" /></svg>
-);
-
 const FEATURES = [
   { tone: "lime", title: "Focus timer", text: "Start a session, pick your time, and everything distracting goes quiet until you are done.", d: "M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z" },
   { tone: "dark", title: "App blocking", text: "Choose the apps that eat your hours. During a session they simply do not open.", d: "M12 3a9 9 0 100 18 9 9 0 000-18zM5.6 5.6l12.8 12.8" },
@@ -58,37 +58,53 @@ const STEPS = [
   { n: 3, color: "#ff8fd8", title: "Watch your streak grow", text: "Every finished session builds your streak and your stats." },
 ] as const;
 
+const EXAMS = [
+  { title: "JEE Main & Advanced", text: "Long Physics, Chemistry and Maths sessions with Reels and Shorts blocked, plus a planner for your daily targets." },
+  { title: "NEET", text: "Stay on Biology, Physics and Chemistry revision with a streak that rewards showing up every day." },
+  { title: "UPSC & government exams", text: "A calm, distraction-free timer for the long hours of GS, CSAT and optional preparation." },
+  { title: "Class 10 & 12 Boards", text: "Block the apps that eat your evenings and let a parent keep an eye on your study time if you want." },
+  { title: "College, GATE & CAT", text: "Add your own exam or subject, plan lectures and assignments, and see exactly where your screen time goes." },
+  { title: "Parents", text: "Add up to 3 children on one plan, see how long they focus each day, and keep the app from being uninstalled without your code." },
+] as const;
+
 const FAQ = [
   { q: "Which phones does FocusX work on?", a: "Any Android phone running Android 8.0 or newer." },
   { q: "Why does it ask for the Accessibility permission?", a: "Android only lets an app notice which app is open, and close a blocked one, through Accessibility. FocusX uses it only to block the apps you chose while a session runs. It does not read your messages or what you type." },
   { q: "Can I block only Reels and Shorts, not the whole app?", a: "Yes. You can block just the Shorts and Reels feeds and keep the rest of the app for studying." },
   { q: "What happens after the free trial?", a: "You get 3 days free. After that the plan you chose renews monthly through Razorpay (UPI, card or net banking). Cancel any time inside the app and you are not charged again." },
   { q: "Is it only for JEE and NEET students?", a: "No. FocusX is for any student who wants fewer distractions, from school to college to exam prep." },
+  { q: "Is FocusX a good app blocker for students in India?", a: "Yes. FocusX is built only for students: it blocks the apps and feeds you pick while a study session runs, keeps a streak, and starts with 3 free days. It works in English and Hindi." },
+  { q: "Does FocusX work as a Pomodoro study timer?", a: "Yes. Choose a normal timer, a stopwatch or Pomodoro mode (focus, then a 5 minute break). Blocking pauses during the break and comes back when it ends." },
   { q: "Can my parent keep an eye on me?", a: "Yes. With the Parent plan, a parent can add up to 3 children, pause or monitor them, and keep FocusX from being uninstalled without the parent's code." },
 ];
 
 export default async function Landing() {
-  const price = await getServices().repos.planPrices.get();
-  const email = contactEmail();
+  const price = await publicPrices();
+
+  const jsonLd = [
+    {
+      "@context": "https://schema.org", "@type": "SoftwareApplication", name: SITE_NAME, url: SITE_URL,
+      applicationCategory: "EducationalApplication", operatingSystem: "Android 8.0+", inLanguage: ["en", "hi"],
+      description: "Study focus app for students: app blocker, Reels and Shorts blocker, focus timer, planner and AI study buddy.",
+      downloadUrl: PLAY_URL, installUrl: PLAY_URL,
+      publisher: { "@type": "Organization", name: COMPANY, url: TECHBYTEX_URL },
+      offers: [
+        { "@type": "Offer", name: "Student plan", price: String(price.student), priceCurrency: "INR", url: `${SITE_URL}/#pricing` },
+        { "@type": "Offer", name: "Parent plan", price: String(price.parent), priceCurrency: "INR", url: `${SITE_URL}/#pricing` },
+      ],
+    },
+    { "@context": "https://schema.org", "@type": "Organization", name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icon.svg`, founder: { "@type": "Person", name: OWNER }, parentOrganization: { "@type": "Organization", name: COMPANY, url: TECHBYTEX_URL } },
+    { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+  ];
 
   return (
     <div className="lp">
+      <JsonLd data={jsonLd} />
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" />
 
-      <header className="lp-header">
-        <Link href="/" className="lp-brand">
-          <span className="lp-logo"><Bolt /></span>
-          <span className="lp-brand-name">Focus<span style={{ color: "#c8f560" }}>X</span></span>
-        </Link>
-        <nav className="lp-nav" aria-label="Main">
-          <a href="#features">Features</a>
-          <a href="#how">How it works</a>
-          <a href="#pricing">Pricing</a>
-          <a href="#faq">FAQ</a>
-          <a href={PLAY_URL} className="lp-cta-sm">Get the app</a>
-        </nav>
-      </header>
+      <SiteHeader playUrl={PLAY_URL} />
 
       <section className="lp-hero">
         <div className="lp-hero-copy">
@@ -191,6 +207,22 @@ export default async function Landing() {
         </div>
       </section>
 
+      <section id="exams" className="lp-exams">
+        <h2 className="lp-h2">Built for <span>JEE, NEET, UPSC, Boards</span> and college students.</h2>
+        <p className="lp-exams-lead">
+          Whatever you are preparing for, the problem is the same: the phone. FocusX is a study app and app blocker that keeps Instagram, YouTube Shorts, games and chats out of your way,
+          so every hour you plan to study is an hour you actually study.
+        </p>
+        <div className="lp-exam-grid">
+          {EXAMS.map((e) => (
+            <article key={e.title} className="lp-exam">
+              <h3>{e.title}</h3>
+              <p>{e.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <section id="pricing" className="lp-pricing">
         <h2 className="lp-h2">Pick a plan. <span>Try it free.</span></h2>
         <div className="lp-plans">
@@ -234,38 +266,7 @@ export default async function Landing() {
         </div>
       </section>
 
-      <footer className="lp-footer">
-        <div className="inner">
-          <div className="cols">
-            <div className="about">
-              <Link href="/" className="lp-brand">
-                <span className="lp-logo sm"><Bolt size={20} /></span>
-                <span className="lp-brand-name" style={{ fontSize: 20 }}>Focus<span style={{ color: "#c8f560" }}>X</span></span>
-              </Link>
-              <p>The study focus app for students who are done losing hours to the scroll.</p>
-              <a href={PLAY_URL} className="lp-footer-play"><PlayArrow size={18} />Google Play</a>
-            </div>
-            <nav aria-label="Product">
-              <div>PRODUCT</div>
-              <a href="#features">Features</a>
-              <a href="#how">How it works</a>
-              <a href="#pricing">Pricing</a>
-              <a href="#faq">FAQ</a>
-            </nav>
-            <nav aria-label="Legal">
-              <div>LEGAL</div>
-              <Link href="/privacy">Privacy policy</Link>
-              <Link href="/terms">Terms of use</Link>
-              <Link href="/delete-account">Delete account</Link>
-              {email && <a href={`mailto:${email}`}>Contact us</a>}
-            </nav>
-          </div>
-          <div className="legal">
-            <span>© {new Date().getFullYear()} FocusX. All rights reserved.</span>
-            <span>Made for students, with <em>focus</em>.</span>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter playUrl={PLAY_URL} />
     </div>
   );
 }
