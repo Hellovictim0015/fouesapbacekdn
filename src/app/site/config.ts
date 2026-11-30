@@ -20,10 +20,12 @@ export function contactDetails() {
 /** Pages that exist for the public. Keep in step with the sitemap and the footer. */
 export const PUBLIC_PAGES = [
   { path: "/", priority: 1, changeFrequency: "weekly" as const },
+  { path: "/guides", priority: 0.8, changeFrequency: "weekly" as const },
   { path: "/contact", priority: 0.6, changeFrequency: "yearly" as const },
   { path: "/privacy", priority: 0.5, changeFrequency: "yearly" as const },
   { path: "/terms", priority: 0.5, changeFrequency: "yearly" as const },
   { path: "/refund-policy", priority: 0.5, changeFrequency: "yearly" as const },
   { path: "/shipping-policy", priority: 0.4, changeFrequency: "yearly" as const },
   { path: "/delete-account", priority: 0.3, changeFrequency: "yearly" as const },
+  { path: "/site-map", priority: 0.2, changeFrequency: "monthly" as const },
 ];

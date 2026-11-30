@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPrices } from "./site/prices";
+import { GUIDES } from "./site/guides";
 import { SiteFooter } from "./site/SiteFooter";
 import { SiteHeader } from "./site/SiteHeader";
 import { Bolt, JsonLd, PlayArrow } from "./site/parts";
@@ -245,6 +246,20 @@ export default async function Landing() {
             <small>Cancel any time in the app.</small>
           </div>
         </div>
+      </section>
+
+      <section id="guides" className="lp-exams">
+        <h2 className="lp-h2">Study <span>guides</span> for students.</h2>
+        <p className="lp-exams-lead">Practical reads on blocking Reels and Shorts, Pomodoro timers, planners and staying focused for JEE, NEET, UPSC and board exams.</p>
+        <div className="lp-exam-grid">
+          {GUIDES.slice(0, 6).map((g) => (
+            <Link key={g.slug} href={`/guides/${g.slug}`} className="lp-exam" style={{ textDecoration: "none", color: "inherit" }}>
+              <h3>{g.h1}</h3>
+              <p>{g.description}</p>
+            </Link>
+          ))}
+        </div>
+        <p style={{ marginTop: 20 }}><Link href="/guides" style={{ color: "#c8f560", fontWeight: 700 }}>See all study guides →</Link></p>
       </section>
 
       <section id="faq" className="lp-faq">

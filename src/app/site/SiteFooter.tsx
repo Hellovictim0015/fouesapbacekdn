@@ -23,6 +23,7 @@ export function SiteFooter({ playUrl }: { playUrl: string }) {
             <Link href="/#how">How it works</Link>
             <Link href="/#pricing">Pricing</Link>
             <Link href="/#faq">FAQ</Link>
+            <Link href="/guides">Study guides</Link>
           </nav>
           <nav aria-label="Policies">
             <div>POLICIES</div>
@@ -35,6 +36,7 @@ export function SiteFooter({ playUrl }: { playUrl: string }) {
           <nav aria-label="Company">
             <div>COMPANY</div>
             <Link href="/contact">Contact us</Link>
+            <Link href="/site-map">Sitemap</Link>
             {email && <a href={`mailto:${email}`}>{email}</a>}
             <span className="lp-managed">Managed by {OWNER}</span>
           </nav>
